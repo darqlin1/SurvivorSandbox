@@ -20,7 +20,7 @@ func speed_multiplier() -> float:
 
 func hp_multiplier() -> float:
 	# +20% hp per wave, no cap — gets brutal late game
-	return 1.0 + (wave - 1) * 0.20
+	return 1.0 + (wave - 1) * 2 # * 0.20 deffault
 
 func spawn_interval() -> float:
 	# Spawner reads this instead of its own variable

@@ -21,6 +21,12 @@ Camera="*uid://b12igdxinn6en"
 GameState="*uid://vq35qp33b1sf"
 GameConfig="*uid://w32hqsqhw47t"
 
+[display]
+
+window/size/viewport_width=1920
+window/size/viewport_height=1080
+window/size/mode=3
+
 [file_customization]
 
 folder_colors={

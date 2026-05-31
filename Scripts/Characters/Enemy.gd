@@ -1,10 +1,11 @@
 class_name Enemy
 extends CharacterBody2D
 
-var hp    = 30.0 * GameState.hp_multiplier() * GameConfig.enemy_hp_multiplier
+var hp    = 1.0 * GameState.hp_multiplier() * GameConfig.enemy_hp_multiplier
 var speed = 80.0 * GameState.speed_multiplier()
 
 @onready var poly: Polygon2D = $Polygon2D
+@onready var hp_label: Label = $HPLabel
 
 var _flash_timer: float = 0.0
 const FLASH_DURATION: float = 0.08
@@ -12,7 +13,8 @@ const FLASH_DURATION: float = 0.08
 func _ready() -> void:
 	add_to_group("enemies")
 	# Scale stats to current wave on spawn
-	hp    = 30.0 * GameState.hp_multiplier()
+	hp    = 1.0 * GameState.hp_multiplier()
+	hp_label.text = str(int(hp))
 	speed = 80.0 * GameState.speed_multiplier()
 
 func _physics_process(delta: float) -> void:
@@ -31,6 +33,7 @@ const DamageNumber = preload("res://Scripts/DamageNumber.gd")
 
 func take_damage(amount: float) -> void:
 	hp -= amount
+	hp_label.text = str(int(hp))
 	_flash_timer = FLASH_DURATION
 	poly.color = Color.WHITE
 	_spawn_damage_number(amount)      # ← add this

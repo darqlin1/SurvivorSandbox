@@ -16,3 +16,12 @@ layout_mode = 2
 
 [node name="WaveLabel" type="Label" parent="VBoxContainer" unique_id=1274346255]
 layout_mode = 2
+
+[node name="Stats" type="VBoxContainer" parent="." unique_id=293140787]
+anchors_preset = 4
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_top = -20.0
+offset_right = 40.0
+offset_bottom = 20.0
+grow_vertical = 2

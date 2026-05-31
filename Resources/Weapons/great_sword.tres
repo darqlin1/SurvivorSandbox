@@ -5,13 +5,19 @@
 
 [sub_resource type="Resource" id="Resource_0ivlo"]
 script = ExtResource("1_0ivlo")
+max_value = 10000.0
 metadata/_custom_type_script = "uid://ntwj4owyk7mf"
 
 [sub_resource type="Resource" id="Resource_ekk8s"]
 script = ExtResource("1_0ivlo")
 stat = "range"
-amount = 10.0
-max_value = 250.0
+max_value = 10000.0
+metadata/_custom_type_script = "uid://ntwj4owyk7mf"
+
+[sub_resource type="Resource" id="Resource_f8mup"]
+script = ExtResource("1_0ivlo")
+stat = "fire_rate"
+amount = 0.1
 metadata/_custom_type_script = "uid://ntwj4owyk7mf"
 
 [resource]
@@ -19,11 +25,11 @@ script = ExtResource("1_42c0q")
 weapon_name = "Great Sword"
 weapon_type = 1
 aim_mode = 2
-damage = 40.0
+damage = 1.0
 fire_rate = 1.2
 projectile_speed = 40.0
-range = 120.0
+range = 50.0
 swing_arc_degrees = 70.0
-color = Color(0.77254903, 0, 0, 1)
-on_hit_upgrades = Array[ExtResource("1_0ivlo")]([SubResource("Resource_0ivlo"), SubResource("Resource_ekk8s")])
+color = Color(0.82650006, 0.87, 0, 1)
+on_hit_upgrades = Array[ExtResource("1_0ivlo")]([SubResource("Resource_0ivlo"), SubResource("Resource_ekk8s"), SubResource("Resource_f8mup")])
 metadata/_custom_type_script = "uid://byi2w06m4qait"

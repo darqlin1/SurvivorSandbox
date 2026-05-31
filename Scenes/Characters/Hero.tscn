@@ -10,8 +10,9 @@ projectile_scene = ExtResource("3_tyod7")
 [node name="GunPoint" type="Marker2D" parent="." unique_id=493460374]
 position = Vector2(24, 0)
 
-[node name="Polygon2D" type="Polygon2D" parent="." unique_id=2115009167]
-color = Color(0.39, 0.71533334, 1, 1)
-polygon = PackedVector2Array(0, -20, 14, -14, 20, 0, 14, 14, 0, 20, -14, 14, -20, 0, -14, -14)
-
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=259044295]
+
+[node name="Polygon2D" type="Polygon2D" parent="." unique_id=2115009167]
+z_index = 1
+color = Color(1, 0.95, 0.85, 1)
+polygon = PackedVector2Array(0, -20, 14, -14, 20, 0, 14, 14, 0, 20, -14, 14, -20, 0, -14, -14)

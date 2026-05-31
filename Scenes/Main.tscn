@@ -7,7 +7,7 @@
 [ext_resource type="Resource" uid="uid://d3stwdaeypx6n" path="res://Resources/Weapons/great_sword.tres" id="5_h1m7h"]
 [ext_resource type="PackedScene" uid="uid://b2pxqwyw78ga" path="res://Scenes/Weapons/MeleeSwing.tscn" id="6_erwvk"]
 [ext_resource type="Script" uid="uid://bf6666oju67oa" path="res://Scripts/Map/Spawner.gd" id="7_2w5on"]
-[ext_resource type="PackedScene" uid="uid://dwqkpikiwtv50" path="res://Scenes/Characters/Enemy.tscn" id="8_346fj"]
+[ext_resource type="PackedScene" uid="uid://dwqkpikiwtv50" path="res://Scenes/Enemies/Enemy.tscn" id="8_346fj"]
 [ext_resource type="Script" uid="uid://b12igdxinn6en" path="res://Scripts/Map/Camera.gd" id="9_0sclb"]
 [ext_resource type="PackedScene" uid="uid://b1xthhuduu846" path="res://Scenes/UI/HUD.tscn" id="10_sxkr1"]
 [ext_resource type="PackedScene" uid="uid://bcfk4wwg40m6d" path="res://Scenes/UI/Dashboard.tscn" id="11_fq0cl"]
@@ -27,19 +27,15 @@ script = ExtResource("3_frkhe")
 [node name="Spawner" type="Node2D" parent="." unique_id=1992401109]
 script = ExtResource("7_2w5on")
 enemy_scene = ExtResource("8_346fj")
+max_enemies = 10000
+wave_duration = 2.0
 
 [node name="WaveProgress" type="ProgressBar" parent="Spawner" unique_id=1750077894]
-anchors_preset = 7
-anchor_left = 0.5
-anchor_top = 1.0
-anchor_right = 0.5
-anchor_bottom = 1.0
-offset_left = -100.0
-offset_top = 270.0
-offset_right = 100.0
-offset_bottom = 310.0
-grow_horizontal = 2
-grow_vertical = 0
+visible = false
+offset_left = -943.0
+offset_top = -530.0
+offset_right = -743.0
+offset_bottom = -490.0
 size_flags_vertical = 4
 show_percentage = false
 

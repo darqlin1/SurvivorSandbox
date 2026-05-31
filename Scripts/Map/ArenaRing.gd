@@ -1,7 +1,7 @@
 extends Node2D
 
 const RADIUS: float = 520.0
-const RING_COLOR: Color = Color(0.4, 0.6, 1.0, 0.25)      # soft blue
+const RING_COLOR: Color = Color(0x6699ff40)      # soft blue
 const RING_WIDTH: float = 2.0
 const PULSE_SPEED: float = 1.2
 const PULSE_AMOUNT: float = 0.06    # how much alpha pulses
