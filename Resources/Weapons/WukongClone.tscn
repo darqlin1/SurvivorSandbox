@@ -1,0 +1,74 @@
+[gd_scene format=3 uid="uid://ce7gh3k8ex40p"]
+
+[sub_resource type="GDScript" id="GDScript_5op3u"]
+script/source = "extends Node2D
+
+var _state: WeaponState
+var _stick_scene: PackedScene
+var _fire_timer: float = 0.0
+var _angle: float = 0.0
+var _lifetime: float = 10.0
+
+@onready var gun_point: Marker2D = $GunPoint
+
+func init(source_state: WeaponState, stick_scene: PackedScene) -> void:
+	_stick_scene = stick_scene
+	# Deep copy stats at 50% damage
+	_state = WeaponState.new(source_state.data)
+	for key in source_state.stats:
+		_state.stats[key] = source_state.stats[key]
+	_state.stats[\"damage\"] = source_state.get_stat(\"damage\") * 0.5
+	# Random position around the arena
+	var angle: float = randf() * TAU
+	global_position = Vector2(cos(angle), sin(angle)) * randf_range(80.0, 260.0)
+	modulate.a = 0.5
+
+func _process(delta: float) -> void:
+	_lifetime -= delta
+	if _lifetime <= 0.0:
+		queue_free()
+		return
+
+	# Same aim logic as wukong — nearest enemy
+	var dir: Vector2 = _get_aim_direction(delta)
+	_fire_timer -= delta
+	if _fire_timer <= 0.0:
+		_swing(dir)
+		_fire_timer = 1.0 / _state.get_stat(\"fire_rate\")
+
+func _swing(dir: Vector2) -> void:
+	if _stick_scene == null:
+		return
+	var s = _stick_scene.instantiate()
+	add_child(s)
+	s.position = Vector2.ZERO
+	s.init(_state, dir.angle())
+
+func _get_aim_direction(delta: float) -> Vector2:
+	var nearest := _get_nearest_enemy()
+	if nearest:
+		return (nearest.global_position - global_position).normalized()
+	_angle += delta * 1.5
+	return Vector2(cos(_angle), sin(_angle))
+
+func _get_nearest_enemy() -> Node2D:
+	var enemies := get_tree().get_nodes_in_group(\"enemies\")
+	var nearest: Node2D = null
+	var nearest_dist := INF
+	for e in enemies:
+		var d: float = global_position.distance_to(e.global_position)
+		if d < nearest_dist:
+			nearest_dist = d
+			nearest = e
+	return nearest
+"
+
+[node name="WukongClone" type="Node2D" unique_id=189651984]
+script = SubResource("GDScript_5op3u")
+
+[node name="Polygon2D" type="Polygon2D" parent="." unique_id=625535504]
+color = Color(0.39, 0.71533334, 1, 1)
+polygon = PackedVector2Array(0, -20, 14, -14, 20, 0, 14, 14, 0, 20, -14, 14, -20, 0, -14, -14)
+
+[node name="GunPoint" type="Marker2D" parent="." unique_id=151042119]
+position = Vector2(24, 0)

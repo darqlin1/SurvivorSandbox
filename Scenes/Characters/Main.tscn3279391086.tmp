@@ -1,0 +1,14 @@
+[gd_scene format=3 uid="uid://cm75dcbp6ilpy"]
+
+[ext_resource type="Script" uid="uid://bf6666oju67oa" path="res://Scenes/Characters/Spawner.gd" id="1_0cyau"]
+[ext_resource type="PackedScene" uid="uid://jpx15kekjgdr" path="res://Scenes/Characters/Hero.tscn" id="2_54txx"]
+
+[node name="Main" type="Node2D" unique_id=2120997833]
+
+[node name="Spawner" type="Node2D" parent="." unique_id=1992401109]
+script = ExtResource("1_0cyau")
+
+[node name="Camera2D" type="Camera2D" parent="." unique_id=1429375023]
+
+[node name="Hero" parent="." unique_id=722176607 instance=ExtResource("2_54txx")]
+position = Vector2(272, 159)

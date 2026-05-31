@@ -1,0 +1,81 @@
+[gd_scene format=3 uid="uid://nt4wwwlwuq44"]
+
+[sub_resource type="GDScript" id="GDScript_bmbvc"]
+script/source = "extends Area2D
+
+var _state: WeaponState
+var _lifetime: float = 0.4
+var _hit_bodies: Array = []
+
+# ── OPTION 2: rapid stick swings ──────────────────────────────
+# To use this instead: comment out _option1_init, uncomment _option2_init
+# and comment out _process entirely, uncomment _option2_process
+# ──────────────────────────────────────────────────────────────
+
+func init(s: WeaponState) -> void:
+	_state = s
+	_option1_init()
+	# _option2_init()
+
+# ── OPTION 1: single full-circle hitbox ───────────────────────
+func _option1_init() -> void:
+	var radius: float = _state.get_stat(\"range\") * 0.8
+	var shape := CircleShape2D.new()
+	shape.radius = radius
+	$CollisionShape2D.shape = shape
+	# Build circle visual
+	var points := PackedVector2Array()
+	var steps := 32
+	for i in range(steps):
+		var a: float = TAU / steps * i
+		points.append(Vector2(cos(a), sin(a)) * radius)
+	$Visual.polygon = points
+	$Visual.color = Color(_state.data.color, 0.3)
+	body_entered.connect(_on_body_entered)
+
+func _process(delta: float) -> void:
+	_lifetime -= delta
+	modulate.a = _lifetime / 0.4
+	if _lifetime <= 0.0:
+		queue_free()
+
+# ── OPTION 2: rapid stick swings in all directions ─────────────
+# func _option2_init() -> void:
+# 	$Visual.visible = false
+# 	$CollisionShape2D.disabled = true
+# 	_fire_all_directions()
+# 	queue_free()
+#
+# func _fire_all_directions() -> void:
+# 	var stick_scene = load(\"res://scenes/stick_swing.tscn\")
+# 	var directions := 8
+# 	for i in range(directions):
+# 		var angle: float = TAU / directions * i
+# 		var s = stick_scene.instantiate()
+# 		get_parent().add_child(s)
+# 		s.position = Vector2.ZERO
+# 		s.init(_state, angle)
+# ──────────────────────────────────────────────────────────────
+
+func _on_body_entered(body: Node2D) -> void:
+	if body in _hit_bodies:
+		return
+	if body.is_in_group(\"enemies\"):
+		_hit_bodies.append(body)
+		body.take_damage(_state.get_stat(\"damage\") * 1.5 * GameConfig.weapon_scale)
+		_state.register_hit()
+		if _state.get_stat(\"knockback_force\") > 0.0:
+			var dir: Vector2 = (body.global_position - global_position).normalized()
+			if body.has_method(\"apply_knockback\"):
+				body.apply_knockback(dir * _state.get_stat(\"knockback_force\") * 1.5)
+"
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_bmbvc"]
+
+[node name="SpinAttack" type="Area2D" unique_id=803836747]
+script = SubResource("GDScript_bmbvc")
+
+[node name="Visual" type="Polygon2D" parent="." unique_id=1302072726]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=139430100]
+shape = SubResource("CircleShape2D_bmbvc")

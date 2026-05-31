@@ -1,0 +1,51 @@
+[gd_scene format=3 uid="uid://cm75dcbp6ilpy"]
+
+[ext_resource type="Script" uid="uid://dvdl5rn6i24b7" path="res://Scripts/Map/Grid.gd" id="1_4kpch"]
+[ext_resource type="Script" uid="uid://vtdsu803af0c" path="res://Scripts/Map/ArenaRing.gd" id="2_grg3l"]
+[ext_resource type="Script" uid="uid://dxfc375i0g147" path="res://Scripts/Map/Vignette.gd" id="3_frkhe"]
+[ext_resource type="PackedScene" uid="uid://jpx15kekjgdr" path="res://Scenes/Characters/Hero.tscn" id="4_1p5hy"]
+[ext_resource type="Script" uid="uid://bf6666oju67oa" path="res://Scripts/Map/Spawner.gd" id="7_2w5on"]
+[ext_resource type="PackedScene" uid="uid://dwqkpikiwtv50" path="res://Scenes/Characters/Enemy.tscn" id="8_346fj"]
+[ext_resource type="Script" uid="uid://b12igdxinn6en" path="res://Scripts/Map/Camera.gd" id="9_0sclb"]
+[ext_resource type="PackedScene" uid="uid://b1xthhuduu846" path="res://Scenes/UI/HUD.tscn" id="10_sxkr1"]
+[ext_resource type="PackedScene" uid="uid://bcfk4wwg40m6d" path="res://Scenes/UI/Dashboard.tscn" id="11_fq0cl"]
+
+[node name="Main" type="Node2D" unique_id=2120997833]
+
+[node name="Grid" type="Node2D" parent="." unique_id=1116329276]
+script = ExtResource("1_4kpch")
+
+[node name="ArenaRing" type="Node2D" parent="." unique_id=41028732]
+script = ExtResource("2_grg3l")
+
+[node name="Vignette" type="Node2D" parent="." unique_id=1063183296]
+visible = false
+script = ExtResource("3_frkhe")
+
+[node name="Spawner" type="Node2D" parent="." unique_id=1992401109]
+script = ExtResource("7_2w5on")
+enemy_scene = ExtResource("8_346fj")
+
+[node name="WaveProgress" type="ProgressBar" parent="Spawner" unique_id=1750077894]
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -100.0
+offset_top = 270.0
+offset_right = 100.0
+offset_bottom = 310.0
+grow_horizontal = 2
+grow_vertical = 0
+size_flags_vertical = 4
+show_percentage = false
+
+[node name="Camera2D" type="Camera2D" parent="." unique_id=1429375023]
+script = ExtResource("9_0sclb")
+
+[node name="HUD" parent="." unique_id=1720980060 instance=ExtResource("10_sxkr1")]
+
+[node name="Dashboard" parent="." unique_id=1534003128 instance=ExtResource("11_fq0cl")]
+
+[node name="Hero" parent="." unique_id=1036511884 instance=ExtResource("4_1p5hy")]

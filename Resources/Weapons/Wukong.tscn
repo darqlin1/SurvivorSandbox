@@ -1,0 +1,299 @@
+[gd_scene format=3 uid="uid://rknxklmotspw"]
+
+[ext_resource type="Script" uid="uid://ntwj4owyk7mf" path="res://Scripts/OnHitUpgrade.gd" id="1_bkn7r"]
+[ext_resource type="Script" uid="uid://byi2w06m4qait" path="res://Scripts/Data/WeaponData.gd" id="2_fyixy"]
+[ext_resource type="PackedScene" uid="uid://86dav2ua35ar" path="res://Scenes/Weapons/StickSwing.tscn" id="3_vhg7f"]
+
+[sub_resource type="GDScript" id="GDScript_vhg7f"]
+script/source = "extends Node2D
+
+@export var weapon_data: WeaponData
+@export var stick_scene: PackedScene
+@export var spin_scene: PackedScene
+@export var clone_scene: PackedScene
+
+@onready var gun_point: Marker2D = $GunPoint
+
+var _state: WeaponState
+var _fire_timer: float = 0.0
+var _angle: float = 0.0
+
+# ── Skill: 360 spin every 10 seconds ──────────────────────────
+const SKILL_COOLDOWN: float = 10.0
+var _skill_timer: float = SKILL_COOLDOWN
+
+# ── Ult: clone every 50 kills ─────────────────────────────────
+const ULT_KILL_THRESHOLD: int = 50
+var _last_ult_kills: int = 0
+
+func _ready() -> void:
+	add_to_group(\"player\")
+	if weapon_data:
+		_state = WeaponState.new(weapon_data)
+
+func _process(delta: float) -> void:
+	if weapon_data == null or _state == null:
+		return
+
+	_handle_skill(delta)
+	_handle_ult()
+
+	var dir: Vector2 = _get_aim_direction(delta)
+	_fire_timer -= delta
+	if _fire_timer <= 0.0:
+		_swing(dir)
+		_fire_timer = 1.0 / _state.get_stat(\"fire_rate\")
+
+# ── Normal attack ──────────────────────────────────────────────
+func _swing(dir: Vector2) -> void:
+	if stick_scene == null:
+		return
+	var s = stick_scene.instantiate()
+	add_child(s)
+	s.position = Vector2.ZERO
+	s.init(_state, dir.angle())
+
+# ── Skill ──────────────────────────────────────────────────────
+func _handle_skill(delta: float) -> void:
+	_skill_timer -= delta
+	if _skill_timer <= 0.0:
+		_skill_timer = SKILL_COOLDOWN
+		_trigger_spin()
+
+func _trigger_spin() -> void:
+	if spin_scene == null:
+		return
+	var spin = spin_scene.instantiate()
+	add_child(spin)
+	spin.position = Vector2.ZERO
+	spin.init(_state)
+
+# ── Ultimate ───────────────────────────────────────────────────
+func _handle_ult() -> void:
+	var kills: int = GameState.kills
+	# Trigger every 50 kills, but only once per threshold
+	if kills - _last_ult_kills >= ULT_KILL_THRESHOLD:
+		_last_ult_kills = kills
+		_trigger_clone()
+
+func _trigger_clone() -> void:
+	if clone_scene == null:
+		return
+	var clone = clone_scene.instantiate()
+	get_tree().root.add_child(clone)
+	clone.init(_state, stick_scene)
+
+# ── Aim ────────────────────────────────────────────────────────
+func _get_aim_direction(delta: float) -> Vector2:
+	match weapon_data.aim_mode:
+		WeaponData.AimMode.NEAREST_ENEMY:
+			var nearest := _get_nearest_enemy()
+			if nearest:
+				return (nearest.global_position - global_position).normalized()
+			return Vector2(cos(_angle), sin(_angle))
+		WeaponData.AimMode.SWEEP_OR_NEAREST:
+			var nearest := _get_nearest_enemy()
+			if nearest:
+				return (nearest.global_position - global_position).normalized()
+			_angle += delta * 1.5
+			return Vector2(cos(_angle), sin(_angle))
+		_:
+			_angle += delta * 1.5
+			return Vector2(cos(_angle), sin(_angle))
+
+func _get_nearest_enemy() -> Node2D:
+	var enemies := get_tree().get_nodes_in_group(\"enemies\")
+	var nearest: Node2D = null
+	var nearest_dist := INF
+	for e in enemies:
+		var d: float = global_position.distance_to(e.global_position)
+		if d < nearest_dist:
+			nearest_dist = d
+			nearest = e
+	return nearest
+"
+
+[sub_resource type="Resource" id="Resource_qryab"]
+script = ExtResource("2_fyixy")
+metadata/_custom_type_script = "uid://byi2w06m4qait"
+
+[sub_resource type="GDScript" id="GDScript_bmbvc"]
+script/source = "extends Area2D
+
+var _state: WeaponState
+var _lifetime: float = 0.4
+var _hit_bodies: Array = []
+
+# ── OPTION 2: rapid stick swings ──────────────────────────────
+# To use this instead: comment out _option1_init, uncomment _option2_init
+# and comment out _process entirely, uncomment _option2_process
+# ──────────────────────────────────────────────────────────────
+
+func init(s: WeaponState) -> void:
+	_state = s
+	_option1_init()
+	# _option2_init()
+
+# ── OPTION 1: single full-circle hitbox ───────────────────────
+func _option1_init() -> void:
+	var radius: float = _state.get_stat(\"range\") * 0.8
+	var shape := CircleShape2D.new()
+	shape.radius = radius
+	$CollisionShape2D.shape = shape
+	# Build circle visual
+	var points := PackedVector2Array()
+	var steps := 32
+	for i in range(steps):
+		var a: float = TAU / steps * i
+		points.append(Vector2(cos(a), sin(a)) * radius)
+	$Visual.polygon = points
+	$Visual.color = Color(_state.data.color, 0.3)
+	body_entered.connect(_on_body_entered)
+
+func _process(delta: float) -> void:
+	_lifetime -= delta
+	modulate.a = _lifetime / 0.4
+	if _lifetime <= 0.0:
+		queue_free()
+
+# ── OPTION 2: rapid stick swings in all directions ─────────────
+# func _option2_init() -> void:
+# 	$Visual.visible = false
+# 	$CollisionShape2D.disabled = true
+# 	_fire_all_directions()
+# 	queue_free()
+#
+# func _fire_all_directions() -> void:
+# 	var stick_scene = load(\"res://scenes/stick_swing.tscn\")
+# 	var directions := 8
+# 	for i in range(directions):
+# 		var angle: float = TAU / directions * i
+# 		var s = stick_scene.instantiate()
+# 		get_parent().add_child(s)
+# 		s.position = Vector2.ZERO
+# 		s.init(_state, angle)
+# ──────────────────────────────────────────────────────────────
+
+func _on_body_entered(body: Node2D) -> void:
+	if body in _hit_bodies:
+		return
+	if body.is_in_group(\"enemies\"):
+		_hit_bodies.append(body)
+		body.take_damage(_state.get_stat(\"damage\") * 1.5 * GameConfig.weapon_scale)
+		_state.register_hit()
+		if _state.get_stat(\"knockback_force\") > 0.0:
+			var dir: Vector2 = (body.global_position - global_position).normalized()
+			if body.has_method(\"apply_knockback\"):
+				body.apply_knockback(dir * _state.get_stat(\"knockback_force\") * 1.5)
+"
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_bmbvc"]
+
+[sub_resource type="PackedScene" id="PackedScene_qgolb"]
+_bundled = {
+"conn_count": 0,
+"conns": PackedInt32Array(),
+"editable_instances": [],
+"id_paths": [PackedInt32Array(), PackedInt32Array()],
+"names": PackedStringArray("SpinAttack", "Area2D", "script", "Visual", "Polygon2D", "CollisionShape2D", "CollisionShape2D", "shape"),
+"node_count": 3,
+"node_ids": PackedInt32Array(803836747, 1302072726, 139430100),
+"node_paths": [NodePath("."), NodePath(".")],
+"nodes": PackedInt32Array(-1, -1, 1, 0, -1, 1, 2, 0, 0, 1073741824, 0, 4, 3, -1, 0, 0, 1073741825, 0, 6, 5, -1, 1, 7, 1, 0),
+"variants": [SubResource("GDScript_bmbvc"), SubResource("CircleShape2D_bmbvc")],
+"version": 3
+}
+
+[sub_resource type="GDScript" id="GDScript_5op3u"]
+script/source = "extends Node2D
+
+var _state: WeaponState
+var _stick_scene: PackedScene
+var _fire_timer: float = 0.0
+var _angle: float = 0.0
+var _lifetime: float = 10.0
+
+@onready var gun_point: Marker2D = $GunPoint
+
+func init(source_state: WeaponState, stick_scene: PackedScene) -> void:
+	_stick_scene = stick_scene
+	# Deep copy stats at 50% damage
+	_state = WeaponState.new(source_state.data)
+	for key in source_state.stats:
+		_state.stats[key] = source_state.stats[key]
+	_state.stats[\"damage\"] = source_state.get_stat(\"damage\") * 0.5
+	# Random position around the arena
+	var angle: float = randf() * TAU
+	global_position = Vector2(cos(angle), sin(angle)) * randf_range(80.0, 260.0)
+	modulate.a = 0.5
+
+func _process(delta: float) -> void:
+	_lifetime -= delta
+	if _lifetime <= 0.0:
+		queue_free()
+		return
+
+	# Same aim logic as wukong — nearest enemy
+	var dir: Vector2 = _get_aim_direction(delta)
+	_fire_timer -= delta
+	if _fire_timer <= 0.0:
+		_swing(dir)
+		_fire_timer = 1.0 / _state.get_stat(\"fire_rate\")
+
+func _swing(dir: Vector2) -> void:
+	if _stick_scene == null:
+		return
+	var s = _stick_scene.instantiate()
+	add_child(s)
+	s.position = Vector2.ZERO
+	s.init(_state, dir.angle())
+
+func _get_aim_direction(delta: float) -> Vector2:
+	var nearest := _get_nearest_enemy()
+	if nearest:
+		return (nearest.global_position - global_position).normalized()
+	_angle += delta * 1.5
+	return Vector2(cos(_angle), sin(_angle))
+
+func _get_nearest_enemy() -> Node2D:
+	var enemies := get_tree().get_nodes_in_group(\"enemies\")
+	var nearest: Node2D = null
+	var nearest_dist := INF
+	for e in enemies:
+		var d: float = global_position.distance_to(e.global_position)
+		if d < nearest_dist:
+			nearest_dist = d
+			nearest = e
+	return nearest
+"
+
+[sub_resource type="PackedScene" id="PackedScene_7ra15"]
+_bundled = {
+"conn_count": 0,
+"conns": PackedInt32Array(),
+"editable_instances": [],
+"id_paths": [],
+"names": PackedStringArray("WukongClone", "script", "Node2D", "Polygon2D", "color", "polygon", "GunPoint", "position", "Marker2D"),
+"node_count": 3,
+"node_ids": PackedInt32Array(189651984, 625535504, 151042119),
+"node_paths": [],
+"nodes": PackedInt32Array(-1, -1, 2, 0, -1, 1, 1, 0, 0, 0, 0, 3, 3, -1, 2, 4, 1, 5, 2, 0, 0, 0, 8, 6, -1, 1, 7, 3, 0),
+"variants": [SubResource("GDScript_5op3u"), Color(0.39, 0.71533334, 1, 1), PackedVector2Array(0, -20, 14, -14, 20, 0, 14, 14, 0, 20, -14, 14, -20, 0, -14, -14), Vector2(24, 0)],
+"version": 3
+}
+
+[node name="Wukong" type="Node2D" unique_id=1036511884]
+script = SubResource("GDScript_vhg7f")
+weapon_data = SubResource("Resource_qryab")
+stick_scene = ExtResource("3_vhg7f")
+spin_scene = SubResource("PackedScene_qgolb")
+clone_scene = SubResource("PackedScene_7ra15")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=259044295]
+
+[node name="Polygon2D" type="Polygon2D" parent="." unique_id=2115009167]
+color = Color(0.39, 0.71533334, 1, 1)
+polygon = PackedVector2Array(0, -20, 14, -14, 20, 0, 14, 14, 0, 20, -14, 14, -20, 0, -14, -14)
+
+[node name="GunPoint" type="Marker2D" parent="." unique_id=493460374]
+position = Vector2(24, 0)

@@ -1,0 +1,15 @@
+[gd_scene format=3 uid="uid://86dav2ua35ar"]
+
+[ext_resource type="Script" uid="uid://dx8wksnra7gku" path="res://Scripts/Weapons/StickSwing.gd" id="1_jxx6g"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_m1iie"]
+
+[node name="StickSwing" type="Area2D" unique_id=155178638]
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("1_jxx6g")
+
+[node name="Visual" type="Polygon2D" parent="." unique_id=1976883730]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1617684927]
+shape = SubResource("RectangleShape2D_m1iie")

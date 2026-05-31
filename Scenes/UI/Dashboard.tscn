@@ -1,0 +1,106 @@
+[gd_scene format=3 uid="uid://bcfk4wwg40m6d"]
+
+[ext_resource type="Script" uid="uid://fqfmo2qsuf6a" path="res://Scripts/UI/Dashboard.gd" id="1_pj1bh"]
+
+[node name="Dashboard" type="CanvasLayer" unique_id=1534003128]
+script = ExtResource("1_pj1bh")
+
+[node name="PanelContainer" type="PanelContainer" parent="." unique_id=1043666978]
+custom_minimum_size = Vector2(300, 0)
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -114.0
+offset_bottom = 247.0
+grow_horizontal = 0
+
+[node name="MarginContainer" type="MarginContainer" parent="PanelContainer" unique_id=478242210]
+layout_mode = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 12
+
+[node name="VBoxContainer" type="VBoxContainer" parent="PanelContainer/MarginContainer" unique_id=1773819304]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="PanelContainer/MarginContainer/VBoxContainer" unique_id=702327385]
+layout_mode = 2
+text = "game speed"
+
+[node name="HBoxContainer" type="HBoxContainer" parent="PanelContainer/MarginContainer/VBoxContainer" unique_id=375012805]
+layout_mode = 2
+
+[node name="SpeedSlider" type="HSlider" parent="PanelContainer/MarginContainer/VBoxContainer/HBoxContainer" unique_id=2018446772]
+layout_mode = 2
+size_flags_horizontal = 3
+max_value = 5.0
+step = 0.5
+value = 1.0
+
+[node name="SpeedValue" type="Label" parent="PanelContainer/MarginContainer/VBoxContainer/HBoxContainer" unique_id=1178606689]
+custom_minimum_size = Vector2(48, 0)
+layout_mode = 2
+horizontal_alignment = 2
+
+[node name="Label2" type="Label" parent="PanelContainer/MarginContainer/VBoxContainer" unique_id=1676856613]
+layout_mode = 2
+text = "weapon scale"
+
+[node name="HBoxContainer2" type="HBoxContainer" parent="PanelContainer/MarginContainer/VBoxContainer" unique_id=1976218756]
+layout_mode = 2
+
+[node name="ScaleSlider" type="HSlider" parent="PanelContainer/MarginContainer/VBoxContainer/HBoxContainer2" unique_id=716679013]
+layout_mode = 2
+size_flags_horizontal = 3
+min_value = 0.1
+max_value = 15.0
+value = 1.1
+
+[node name="ScaleValue" type="Label" parent="PanelContainer/MarginContainer/VBoxContainer/HBoxContainer2" unique_id=1576060281]
+custom_minimum_size = Vector2(48, 0)
+layout_mode = 2
+horizontal_alignment = 2
+
+[node name="Label3" type="Label" parent="PanelContainer/MarginContainer/VBoxContainer" unique_id=1962922731]
+layout_mode = 2
+text = "enemy hp"
+
+[node name="HBoxContainer3" type="HBoxContainer" parent="PanelContainer/MarginContainer/VBoxContainer" unique_id=1613085383]
+layout_mode = 2
+
+[node name="HPSlider" type="HSlider" parent="PanelContainer/MarginContainer/VBoxContainer/HBoxContainer3" unique_id=1165079988]
+layout_mode = 2
+size_flags_horizontal = 3
+min_value = 0.1
+max_value = 10.0
+value = 1.1
+
+[node name="HPValue" type="Label" parent="PanelContainer/MarginContainer/VBoxContainer/HBoxContainer3" unique_id=1490827712]
+custom_minimum_size = Vector2(48, 0)
+layout_mode = 2
+horizontal_alignment = 2
+
+[node name="Label4" type="Label" parent="PanelContainer/MarginContainer/VBoxContainer" unique_id=1516551492]
+layout_mode = 2
+text = "spawn interval"
+
+[node name="HBoxContainer4" type="HBoxContainer" parent="PanelContainer/MarginContainer/VBoxContainer" unique_id=843856164]
+layout_mode = 2
+
+[node name="SpawnSlider" type="HSlider" parent="PanelContainer/MarginContainer/VBoxContainer/HBoxContainer4" unique_id=292791799]
+layout_mode = 2
+size_flags_horizontal = 3
+min_value = 0.01
+max_value = 3.0
+value = 1.01
+
+[node name="SpawnValue" type="Label" parent="PanelContainer/MarginContainer/VBoxContainer/HBoxContainer4" unique_id=1117172595]
+custom_minimum_size = Vector2(48, 0)
+layout_mode = 2
+horizontal_alignment = 2
+
+[node name="HideButton" type="Button" parent="PanelContainer/MarginContainer/VBoxContainer" unique_id=779744891]
+layout_mode = 2
+text = "hide ui [h]
+"

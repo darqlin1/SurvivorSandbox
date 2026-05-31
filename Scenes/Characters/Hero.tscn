@@ -1,0 +1,17 @@
+[gd_scene format=3 uid="uid://jpx15kekjgdr"]
+
+[ext_resource type="Script" uid="uid://d0g5r7u1i1her" path="res://Scripts/Characters/Hero.gd" id="1_3hqg8"]
+[ext_resource type="PackedScene" uid="uid://ywxpjudiwq0s" path="res://Scenes/Weapons/Projectile.tscn" id="3_tyod7"]
+
+[node name="Hero" type="Node2D" unique_id=1036511884]
+script = ExtResource("1_3hqg8")
+projectile_scene = ExtResource("3_tyod7")
+
+[node name="GunPoint" type="Marker2D" parent="." unique_id=493460374]
+position = Vector2(24, 0)
+
+[node name="Polygon2D" type="Polygon2D" parent="." unique_id=2115009167]
+color = Color(0.39, 0.71533334, 1, 1)
+polygon = PackedVector2Array(0, -20, 14, -14, 20, 0, 14, 14, 0, 20, -14, 14, -20, 0, -14, -14)
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=259044295]

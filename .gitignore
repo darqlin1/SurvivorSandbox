@@ -1,0 +1,11 @@
+# Godot-specific
+.godot/
+*.translation
+export_presets.cfg
+
+# Import cache — regenerated automatically
+*.import
+
+# OS junk
+.DS_Store
+Thumbs.db
